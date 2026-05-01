@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPredict AI - Unified Login Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-dark);
+            background-image: radial-gradient(circle at top right, rgba(108, 92, 231, 0.2), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(0, 210, 211, 0.1), transparent 40%);
+            position: relative;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+        }
+        
+        /* Floating background elements */
+        .shape {
+            position: absolute;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.6;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: #6c5ce7;
+            top: -10%;
+            left: -10%;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: #e84393;
+            bottom: -5%;
+            right: -5%;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(30px) scale(1.1); }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            z-index: 10;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 2rem;
+        }
+
+        .login-header i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 15px rgba(108, 92, 231, 0.4));
+        }
+
+        .login-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #a29bfe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+        }
+
+        .role-selector {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            padding: 5px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+        }
+
+        .login-form {
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+            outline: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .forgot-pass {
+            text-align: right;
+            margin-top: -0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .forgot-pass a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-pass a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2rem;
+                margin: 1rem;
+                border: none;
+                background: transparent;
+                backdrop-filter: none;
+                box-shadow: none;
+            }
+            .shape {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="login-page">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <h1>EduPredict AI</h1>
+            <p>Unified Performance Portal</p>
+        </div>
+
+        <div class="role-selector">
+            <button class="role-btn active" onclick="switchRole('college')"><i class="fa-solid fa-building-columns"></i> College/Admin</button>
+            <button class="role-btn" onclick="switchRole('student')"><i class="fa-solid fa-user-graduate"></i> Student</button>
+        </div>
+
+        <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label id="usernameLabel">Institution ID / Admin Username</label>
+                <input type="text" id="username" placeholder="Enter username (e.g., admin)" required value="admin">
+            </div>
+            
+            <div class="form-group">
+                <label>Portal Password</label>
+                <input type="password" id="password" placeholder="Enter password (e.g., admin)" required value="admin">
+            </div>
+
+            <div class="forgot-pass">
+                <a href="#" onclick="alert('Password reset instructions sent to registered email.')">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Secure Login <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        let currentRole = 'college';
+
+        function switchRole(role) {
+            currentRole = role;
+            const btns = document.querySelectorAll('.role-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            const label = document.getElementById('usernameLabel');
+            const userInp = document.getElementById('username');
+            const passInp = document.getElementById('password');
+            
+            if (role === 'college') {
+                btns[0].classList.add('active');
+                label.innerText = 'Institution ID / Admin Username';
+                userInp.value = 'admin';
+                passInp.value = 'admin';
+            } else {
+                btns[1].classList.add('active');
+                label.innerText = 'Student ID / Username';
+                userInp.value = 'Alex Johnson';
+                passInp.value = 'pass99';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.login-btn');
+            const username = document.getElementById('username').value;
+            const role = currentRole === 'college' ? 'teacher' : 'student';
+            
+            btn.innerHTML = 'Authenticating... <i class="fa-solid fa-spinner fa-spin"></i>';
+            btn.style.pointerEvents = 'none';
+
+            // Redirect with role and name parameters for RBAC
+            setTimeout(() => {
+                window.location.href = `/dashboard?role=${role}&name=${encodeURIComponent(username)}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

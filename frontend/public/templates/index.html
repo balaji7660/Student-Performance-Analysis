@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Student Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h2>EduPredict AI</h2>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active" data-view="dashboard-view"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#" data-view="students-view"><i class="fa-solid fa-users"></i> Students</a>
+                <a href="#" data-view="analytics-view"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+                <a href="#" data-view="settings-view"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="support-card" id="support-card-btn" style="cursor: pointer;">
+                <i class="fa-solid fa-headset"></i>
+                <p>Need help?</p>
+                <span>Contact support</span>
+            </div>
+            <a href="/" style="display: flex; gap: 1rem; align-items: center; color: #ef4444; font-weight: 600; text-decoration: none; padding: 1rem; margin-top: auto; border-radius: 10px; background: rgba(239, 68, 68, 0.05); transition: background 0.3s ease;" onmouseover="this.style.background='rgba(239, 68, 68, 0.15)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.05)'">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Secure Logout
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" placeholder="Search student records...">
+                </div>
+                <div class="user-profile">
+                    <div class="chat-icon-container" style="margin-right: 15px;">
+                        <i class="fa-brands fa-whatsapp" id="global-chat-btn" style="cursor: pointer; font-size: 1.5rem; position: relative; color: #25D366;">
+                            <span id="chat-badge" style="display:none; position: absolute; top: -5px; right: -5px; background: red; border-radius: 50%; min-width: 15px; height: 15px; font-size: 10px; color: white; align-items: center; justify-content: center;">0</span>
+                        </i>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.8rem; background: rgba(255,255,255,0.05); padding: 5px 15px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="window.location.href='/'">
+                        <img src="https://ui-avatars.com/api/?name=User&background=6c5ce7&color=fff" id="topbar-avatar" alt="User Avatar" style="width: 30px; height: 30px; border-radius: 50%;">
+                        <span id="topbar-username" style="font-size: 0.9rem; font-weight: 500;">User</span>
+                        <i class="fa-solid fa-arrow-right-from-bracket" style="font-size: 0.8rem; color: #ef4444;"></i>
+                    </div>
+                </div>
+            </header>
+
+            <section class="view-section active" id="dashboard-view">
+                <div class="header-text">
+                    <h1>Student Performance Prediction System</h1>
+                    <p>Leveraging Machine Learning to identify at-risk students and improve academic outcomes.</p>
+                </div>
+
+                <div class="grid-layout">
+                    <!-- Form Section -->
+                    <div class="card form-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Input Parameters</h3>
+                        <form id="prediction-form">
+                            <div class="input-group">
+                                <label for="student_name">Full Name</label>
+                                <input type="text" id="student_name" name="student_name" placeholder="Ex: John Smith" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="age">Age</label>
+                                <input type="number" id="age" name="age" min="15" max="50" required value="20">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="gender">Gender</label>
+                                <select id="gender" name="gender" required>
+                                    <option value="1">Male</option>
+                                    <option value="0">Female</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="study_time">Study Time (hrs/week)</label>
+                                <input type="number" id="study_time" name="study_time" min="0" max="100" required value="10">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="attendance">Attendance (%)</label>
+                                <input type="number" id="attendance" name="attendance" min="0" max="100" required value="85">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="assignments">Assignments Completed</label>
+                                <input type="number" id="assignments" name="assignments_completed" min="0" max="20" required value="15">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="previous_grades">Previous Grades (out of 100)</label>
+                                <input type="number" id="previous_grades" name="previous_grades" min="0" max="100" required value="75">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="participation">Class Participation</label>
+                                <select id="participation" name="participation" required>
+                                    <option value="2">High</option>
+                                    <option value="1">Medium</option>
+                                    <option value="0">Low</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Predict Performance <i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                        </form>
+                    </div>
+
+                    <!-- Result & Visualization Section -->
+                    <div class="card result-card">
+                        <h3><i class="fa-solid fa-square-poll-vertical"></i> Analysis Result</h3>
+                        
+                        <div class="result-placeholder" id="result-placeholder">
+                            <i class="fa-solid fa-brain fa-3x"></i>
+                            <p>Enter data and run prediction to see AI analysis.</p>
+                        </div>
+
+                        <div class="result-display hidden" id="result-display">
+                            <div class="score-circle" id="score-circle">
+                                <span id="grade-badge" style="font-size: 3rem; margin-top: 10px;">A</span>
+                            </div>
+                            <h2 id="prediction-text">Overall Predicted Grade</h2>
+                            
+                            <div class="risk-indicator" style="margin-bottom: 2rem;">
+                                <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">AI Risk Assessment</div>
+                                <div id="risk-badge" class="badge" style="font-size: 1.2rem; padding: 0.8rem 2rem; display: inline-block;">🟢 Low Risk</div>
+                            </div>
+                            
+                            <div class="probability-bars" style="margin-bottom: 1.5rem;">
+                                <div class="bar-container">
+                                    <span class="label">Predicted Score</span>
+                                    <div class="bar-bg">
+                                        <div class="bar-fill pass" id="score-bar" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="value" id="score-val">0%</span>
+                                </div>
+                            </div>
+                            
+                            <p class="insight" id="insight-text">Student is likely to perform well based on historical patterns.</p>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Students View -->
+            <section class="view-section" id="students-view">
+                <div class="header-text">
+                    <h1><i class="fa-solid fa-users"></i> Student Record Directory</h1>
+                    <p>Database synchronization of all registered student AI forecasts.</p>
+                </div>
+
+                <div class="card full-width">
+                    <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;">                        
+                        <div class="search-bar" style="flex: 1; min-width: 300px; height: 45px;">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="directory-search" placeholder="Search students by Name or ID...">
+                        </div>
+                    </div>
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Attendance</th>
+                                <th>Prev Grade</th>
+                                <th>Predicted Grade</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body">
+                            <!-- Data will be populated from SQLite DB -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Analytics View -->
+            <section class="view-section" id="analytics-view">
+                <div class="header-text">
+                    <h1><i class="fa-solid fa-chart-pie"></i> System Analytics</h1>
+                    <p>Global macroscopic overview of the institution's ML AI risk factors.</p>
+                </div>
+                <div class="grid-layout">
+                    <div class="card">
+                        <h3>Risk Distribution Graph</h3>
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>Attendance vs Success</h3>
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Admin Quick Actions -->
+                <div class="card full-width" style="margin-top: 2rem; background: rgba(108, 92, 231, 0.05); border-color: rgba(108, 92, 231, 0.2);" id="admin-actions-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-user-plus"></i> Admin Management Hub</h3>
+                            <p style="color: var(--text-secondary);">Directly register new students or update historical academic databases.</p>
+                        </div>
+                        <button class="btn-primary" id="open-add-student-main" style="width: auto; padding: 1rem 2rem; margin-top: 0">
+                            Launch Add Student Wizard <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section class="view-section" id="settings-view">
+                <div class="header-text">
+                    <h1><i class="fa-solid fa-gear"></i> Application Settings</h1>
+                    <p>Configure model sensitivity, notifications, and system integrations.</p>
+                </div>
+                <div class="grid-layout">
+                    <!-- Settngs content... -->
+                </div>
+            </section>
+
+            <!-- Student Profile View (RBAC) -->
+            <section class="view-section" id="student-profile-view">
+                <div class="header-text">
+                    <h1><i class="fa-solid fa-user-graduate"></i> My Performance Portal</h1>
+                    <p>Welcome, <span id="student-display-name">Student</span>. Here is your AI-generated academic forecast.</p>
+                </div>
+                <div class="card full-width" style="text-align: center; padding: 3rem;">
+                    <div class="score-circle" style="margin: 0 auto 2rem;">
+                        <span id="student-grade-badge" style="font-size: 3.5rem;">A</span>
+                    </div>
+                    <h2 style="margin-bottom: 0.5rem;">Your Predicted Final Grade</h2>
+                    <div id="student-risk-badge" class="badge" style="margin-bottom: 2rem; font-size: 1.1rem; padding: 0.8rem 1.5rem;">🟢 Low Risk</div>
+                    
+                    <div style="max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                        <h3>✨ AI Suggestions for You</h3>
+                        <p id="student-advice-text" style="color: var(--text-secondary); margin-top: 1rem; line-height: 1.6;"></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal-overlay" id="add-student-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-user-plus"></i> Add New Student</h2>
+                <button class="close-btn" id="close-add-student"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-student-form">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" id="new-student-name" required placeholder="Ex: Alex Johnson">
+                    </div>
+                    <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="input-group">
+                            <label>Attendance (%)</label>
+                            <input type="number" id="new-student-attendance" min="0" max="100" required value="90">
+                        </div>
+                        <div class="input-group">
+                            <label>Prev Grade (/100)</label>
+                            <input type="number" id="new-student-grade" min="0" max="100" required value="80">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Predicted Grade</label>
+                        <select id="new-student-status">
+                            <option value="A">A (Excellent)</option>
+                            <option value="B">B (Good)</option>
+                            <option value="C">C (Average)</option>
+                            <option value="D">D (Low)</option>
+                            <option value="F">F (Fail)</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" id="cancel-add-student">Cancel</button>
+                        <button type="submit" class="btn-primary" id="final-add-btn" style="margin-top: 0">Add Result & Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Settings Modal -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-user-gear"></i> Administrator Profile</h2>
+                <button class="close-btn" id="close-profile"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-avatar-container">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=6c5ce7&color=fff&size=100" alt="Admin Avatar">
+                    <button class="btn-secondary">Change Photo</button>
+                </div>
+                <form id="profile-form">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" value="Administrator" id="admin-name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" value="admin@edupredict.ai" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Institution Role</label>
+                        <select>
+                            <option>System Admin</option>
+                            <option>Teacher / Educator</option>
+                            <option>Principal</option>
+                            <option>Counselor</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions" style="justify-content: space-between;">
+                        <button type="button" class="btn-secondary" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);" onclick="window.location.href='/'">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out
+                        </button>
+                        <div>
+                            <button type="button" class="btn-secondary" id="cancel-profile-btn">Cancel</button>
+                            <button type="submit" class="btn-primary" style="margin-top: 0">Save Changes</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div class="modal-overlay" id="support-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-headset"></i> Customer Support</h2>
+                <button class="close-btn" id="close-support"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="support-form">
+                    <div class="input-group">
+                        <label>Your Message</label>
+                        <textarea id="support-message" rows="5" required placeholder="Describe your issue or question..." style="width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; padding: 10px; font-family: 'Outfit', sans-serif; resize: vertical; margin-top: 10px;"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" id="cancel-support">Cancel</button>
+                        <button type="submit" class="btn-primary" id="send-support-btn" style="margin-top: 0">Send Message <i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Chat Popup -->
+    <div class="chat-popup" id="chat-popup" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 350px; height: 450px; background: #111b21; border-radius: 12px; box-shadow: 0 5px 25px rgba(0,0,0,0.5); z-index: 1000; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+        <div class="chat-header" style="background: #202c33; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="https://ui-avatars.com/api/?name=S&background=25D366&color=fff" id="chat-avatar" style="width: 35px; height: 35px; border-radius: 50%;">
+                <div>
+                    <h3 id="chat-recipient-name" style="color: #e9edef; font-size: 1rem; margin: 0;">Student</h3>
+                    <p style="color: #8696a0; font-size: 0.8rem; margin: 0;">Online</p>
+                </div>
+            </div>
+            <div>
+                <button id="delete-chat-btn" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1.1rem; margin-right: 15px;" title="Delete Chat"><i class="fa-solid fa-trash"></i></button>
+                <button id="close-chat" style="background: none; border: none; color: #8696a0; cursor: pointer; font-size: 1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div class="chat-body" id="chat-messages" style="flex: 1; padding: 15px; overflow-y: auto; background: #0b141a; display: flex; flex-direction: column; gap: 10px;">
+            <!-- Messages here -->
+        </div>
+        <div class="chat-footer" style="background: #202c33; padding: 10px 15px; display: flex; align-items: center; gap: 10px;">
+            <input type="file" id="note-upload" style="display: none;" accept=".pdf,.doc,.docx,.txt,.jpg,.png">
+            <button id="upload-note-btn" style="background: none; border: none; color: #8696a0; font-size: 1.2rem; cursor: pointer;"><i class="fa-solid fa-paperclip"></i></button>
+            <input type="text" id="chat-input" placeholder="Type a message or attach notes..." style="flex: 1; background: #2a3942; border: none; border-radius: 8px; padding: 12px 15px; color: #e9edef; outline: none; font-size: 0.95rem;">
+            <button id="send-chat-btn" style="background: #00a884; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
